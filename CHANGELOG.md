@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
+The first release.
+
 ### Added
 
 - The config file, `/etc/lightdm/lightdm-tile-greeter.conf`: a `[greeter]` group and one
@@ -21,3 +25,12 @@ All notable changes to this project are documented here. The format is based on
   running-session badge and power actions. LightDM starts a fresh greeter at each logout, so
   config changes and new builds apply then, without restarting LightDM
 - `--check-config` also checks that each tile's user and session exist on this machine
+
+### Known limitations
+
+- The greeter and its background are on the primary monitor only; other monitors don't get the
+  background
+- Translations: strings are marked for translation, but no catalogue ships
+
+[Unreleased]: https://github.com/headwalluk/lightdm-tile-greeter/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/headwalluk/lightdm-tile-greeter/releases/tag/v1.0.0

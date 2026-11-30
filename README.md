@@ -10,8 +10,7 @@ It suits machines whose login screen is a menu of activities rather than a list 
 clients, media and games machines, kiosks, family computers. The tiles come from a config file in
 `/etc/lightdm`; nothing about the machine is built in.
 
-Status: early development, before a first release. It is in use on a Raspberry Pi 4 running
-Raspberry Pi OS (Debian 13) with LightDM 1.32.
+Status: 1.0. In use on a Raspberry Pi 4 running Raspberry Pi OS (Debian 13) with LightDM 1.32.
 
 ## Documentation
 
