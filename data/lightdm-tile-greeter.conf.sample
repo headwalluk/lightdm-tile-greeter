@@ -1,0 +1,77 @@
+# lightdm-tile-greeter config: install as /etc/lightdm/lightdm-tile-greeter.conf.
+#
+# Every key is documented in docs/configuration.md. Each optional key below is shown at its
+# default; a key with no default is shown commented out with an example value. Check a config
+# with: lightdm-tile-greeter --check-config --config FILE
+#
+# The greeter runs as the lightdm user: every file named here must be readable by it, and the
+# themes, icons and font must be installed system-wide, not in a home directory.
+
+[greeter]
+# GTK theme. Default: the system's.
+#theme-name=Adwaita-dark
+
+# Icon theme for icon names. Default: the system's.
+#icon-theme-name=Adwaita
+
+# Cursor theme. Default: the system's.
+#cursor-theme-name=Adwaita
+
+# Font, as a Pango font description. Default: the system's.
+#font-name=Sans 11
+
+# An absolute path to an image, scaled to cover the greeter's screen, or a #rrggbb colour.
+# Default: #1c1c1c.
+background=#1c1c1c
+
+# An absolute path to extra CSS, loaded after the built-in stylesheet. Default: none.
+#css-file=/etc/lightdm/lightdm-tile-greeter.css
+
+# The most tiles per row: 0 to 12, where 0 picks from the number of tiles. Default: 0.
+columns=0
+
+# Tile width and height in pixels, before GTK's scaling: 96 to 512. Default: 200.
+tile-size=200
+
+# Show the hostname in the top bar: true or false. Default: true.
+show-hostname=true
+
+# Clock format, as for g_date_time_format() (like strftime). Empty hides the clock.
+# Default: %a %d %b  %H:%M.
+clock-format=%a %d %b  %H:%M
+
+# Power menu entries, in order: any of shutdown, restart, suspend, hibernate, separated by ";".
+# Each is shown only when the system allows it. Empty hides the menu. Default: shutdown;restart.
+power-actions=shutdown;restart
+
+# Seconds before an unanswered password prompt returns to the grid: 0 to 3600, where 0 never
+# times out. Default: 60.
+prompt-timeout=60
+
+# One [tile:<id>] group per tile, shown in file order. <id> is lower-case letters, digits and
+# "-". Required in each: label, user (a user name) and session (the name of a .desktop file in
+# /usr/share/xsessions, without ".desktop"). Optional: icon (an absolute image path or an icon
+# name from the icon theme; default: a generic icon) and description (one short line under the
+# label; default: none).
+#
+# A password is asked for only when PAM asks for one: an account in the nopasswdlogin group
+# logs straight in.
+
+[tile:desktop]
+label=Desktop
+user=alice
+session=openbox
+icon=user-desktop
+description=Alice's desktop
+
+[tile:remote-desktop]
+label=Remote desktop
+user=rdp-office
+session=office-rdp
+icon=preferences-desktop-remote-desktop
+
+[tile:games]
+label=Games
+user=games
+session=games
+icon=applications-games

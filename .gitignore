@@ -1,0 +1,5 @@
+/build*/
+/subprojects/packagecache/
+# Working notes and code-analysis reports stay out of this public repo.
+dev-notes/
+code-analysis/

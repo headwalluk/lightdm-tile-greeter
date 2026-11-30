@@ -1,0 +1,9 @@
+# clang-query matchers for tools/house-check. One match per line; each binds the name of the
+# house rule it enforces, which house-check reports and which a house-allow comment names.
+set output diag
+set bind-root false
+match returnStmt(isExpansionInMainFile(), hasAncestor(stmt(anyOf(forStmt(), whileStmt(), doStmt(unless(hasCondition(ignoringParenImpCasts(integerLiteral(equals(0)))))))))).bind("return_in_loop")
+match gotoStmt(isExpansionInMainFile()).bind("goto")
+match callExpr(isExpansionInMainFile(), callee(functionDecl(hasAnyName("strcpy", "strcat", "sprintf", "vsprintf", "gets", "strtok", "atoi", "atol", "atof")))).bind("banned_function")
+match callExpr(isExpansionInMainFile(), callee(functionDecl(hasAnyName("exit", "_exit", "abort"))), unless(hasAncestor(functionDecl(isMain())))).bind("exit_outside_main")
+match callExpr(isExpansionInMainFile(), forEachArgumentWithParam(expr(nullPointerConstant()).bind("null_gerror"), parmVarDecl(hasType(asString("GError **")))))

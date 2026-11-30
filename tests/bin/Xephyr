@@ -1,0 +1,4 @@
+#!/bin/sh
+# LightDM's test mode runs "Xephyr" from PATH and ignores xserver-command, so this wrapper,
+# first on PATH, sets the nested screen's size. See docs/development.md.
+exec /usr/bin/Xephyr -screen 1280x720 "$@"

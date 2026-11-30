@@ -1,0 +1,35 @@
+# House C checks. Suppress on the line only: // NOLINT(check-name) -- reason
+#
+# Off, because they fire on GLib idioms rather than bugs:
+#   bugprone-casting-through-void            every GObject cast macro (GTK_WINDOW() and friends)
+#   bugprone-multi-level-implicit-pointer-conversion   g_steal_pointer(&x), GOptionEntry
+#   bugprone-reserved-identifier             GObject's struct _TypeName convention
+#   clang-analyzer-unix.Malloc               clang 19 doesn't model g_auto* cleanup: false leaks
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-reserved-identifier,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-casting-through-void,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  cert-err33-c,
+  clang-analyzer-*,
+  -clang-analyzer-unix.Malloc,
+  readability-braces-around-statements,
+  readability-function-cognitive-complexity,
+  readability-identifier-length,
+  readability-magic-numbers
+WarningsAsErrors: '*'
+HeaderFilterRegex: '^.*/src/.*'
+CheckOptions:
+  readability-identifier-length.MinimumVariableNameLength: 2
+  readability-identifier-length.MinimumParameterNameLength: 2
+  readability-identifier-length.MinimumLoopCounterNameLength: 2
+  readability-identifier-length.IgnoredVariableNames: '^[xy]$'
+  readability-identifier-length.IgnoredParameterNames: '^[xy]$'
+  readability-identifier-length.IgnoredLoopCounterNames: '^$'
+  readability-function-cognitive-complexity.Threshold: 25
+  readability-function-cognitive-complexity.IgnoreMacros: true
+  readability-magic-numbers.IgnoredIntegerValues: '1;2'
+  readability-magic-numbers.IgnorePowersOf2IntegerValues: false

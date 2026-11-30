@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Tile Greeter
+Comment=A grid of tiles, each a user and a session
+Exec=@GREETER_PATH@
+Type=Application

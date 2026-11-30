@@ -1,0 +1,21 @@
+# House C style: four-space indents, 100 columns, braces always, GLib pointer style.
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
+BreakBeforeBraces: Linux
+AlwaysBreakAfterReturnType: TopLevelDefinitions
+PointerAlignment: Right
+InsertBraces: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+SpaceBeforeParens: ControlStatements
+IndentCaseLabels: true
+AlignAfterOpenBracket: Align
+BinPackArguments: true
+BinPackParameters: true
+SortIncludes: Never
+# These stringify their arguments: reformatting would change the string.
+WhitespaceSensitiveMacros: ['G_DEFINE_QUARK', 'G_STRINGIFY']

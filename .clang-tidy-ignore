@@ -1,0 +1,2 @@
+# Read by meson's clang-tidy target. The fixtures break the rules on purpose.
+tools/house-check-fixtures/*

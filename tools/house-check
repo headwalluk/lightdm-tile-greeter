@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+#
+# Runs the house clang-query matchers (tools/house-check.query) over the project's C sources.
+#
+#   tools/house-check [BUILD_DIR]   check every tracked .c file outside the fixtures, using
+#                                   BUILD_DIR/compile_commands.json (default: build)
+#   tools/house-check --self-test   check the matchers against tools/house-check-fixtures/
+#
+# A finding is skipped when its line, or the line above, carries "house-allow: <rule> --".
+# Exits 1 when anything is reported, 2 when it can't run.
+
+set -euo pipefail
+
+TOOLS_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROJECT_DIR="$(dirname "${TOOLS_DIR}")"
+QUERY_FILE="${TOOLS_DIR}/house-check.query"
+FIXTURES_DIR="${TOOLS_DIR}/house-check-fixtures"
+
+if ! command -v clang-query >/dev/null; then
+    echo 'house-check: clang-query not found (Debian: apt install clang-tools)' >&2
+    exit 2
+fi
+
+# Prints "file:line:rule" for each match clang-query reports, house-allow lines excluded.
+run_matchers() {
+    local QUERY_OUTPUT
+    # Paths in the output are relative to the compile database's directory; see below.
+    QUERY_OUTPUT="$(cd "${COMPILE_DIRECTORY:-.}" && clang-query -f "${QUERY_FILE}" "$@" 2>&1)" || {
+        echo "${QUERY_OUTPUT}" >&2
+        echo 'house-check: clang-query failed' >&2
+        return 2
+    }
+    local MATCH_PATTERN='^(.+):([0-9]+):[0-9]+: note: "([a-z_]+)" binds here$'
+    local OUTPUT_LINE SOURCE_FILE LINE_NUMBER RULE_NAME ALLOW_PATTERN
+    while IFS= read -r OUTPUT_LINE; do
+        if [[ "${OUTPUT_LINE}" =~ ${MATCH_PATTERN} ]]; then
+            SOURCE_FILE="${BASH_REMATCH[1]}"
+            if [[ "${SOURCE_FILE}" != /* ]]; then
+                SOURCE_FILE="$(realpath -m "${COMPILE_DIRECTORY:-.}/${SOURCE_FILE}")"
+            fi
+            LINE_NUMBER="${BASH_REMATCH[2]}"
+            RULE_NAME="${BASH_REMATCH[3]}"
+            ALLOW_PATTERN="house-allow: ${RULE_NAME} --"
+            if ! sed -n "$((LINE_NUMBER > 1 ? LINE_NUMBER - 1 : 1)),${LINE_NUMBER}p" "${SOURCE_FILE}" |
+                grep -qF -- "${ALLOW_PATTERN}"; then
+                echo "${SOURCE_FILE}:${LINE_NUMBER}:${RULE_NAME}"
+            fi
+        fi
+    done <<<"${QUERY_OUTPUT}"
+}
+
+# Turns a rule name into the message shown with each finding.
+describe_rule() {
+    case "$1" in
+        return_in_loop) echo 'return inside a loop; set the result and break' ;;
+        goto) echo 'goto; use g_auto* cleanup and an extracted function' ;;
+        banned_function) echo 'banned function; see the house rules for the GLib replacement' ;;
+        exit_outside_main) echo 'process exit outside main(); return the failure to main()' ;;
+        null_gerror) echo 'NULL passed for a GError **; pass &error and handle it' ;;
+        *) echo 'house rule' ;;
+    esac
+}
+
+# Checks each fixture reports exactly the rules its "expect:" comments list, in any order.
+self_test() {
+    local CFLAGS_LINE FIXTURE_FILE EXPECTED ACTUAL FAILURES=0
+    CFLAGS_LINE="$(pkg-config --cflags glib-2.0)"
+    for FIXTURE_FILE in "${FIXTURES_DIR}"/*.c; do
+        EXPECTED="$(grep -o 'expect: [a-z_]*' "${FIXTURE_FILE}" | cut -d' ' -f2 | sort || true)"
+        # shellcheck disable=SC2086 # pkg-config output is a list of flags
+        ACTUAL="$(run_matchers "${FIXTURE_FILE}" -- ${CFLAGS_LINE} | cut -d: -f3 | sort)"
+        if [[ "${EXPECTED}" == "${ACTUAL}" ]]; then
+            echo "ok   $(basename "${FIXTURE_FILE}")"
+        else
+            echo "FAIL $(basename "${FIXTURE_FILE}")"
+            diff <(echo "${EXPECTED}") <(echo "${ACTUAL}") | sed 's/^/     /' || true
+            FAILURES=$((FAILURES + 1))
+        fi
+    done
+    [[ "${FAILURES}" -eq 0 ]]
+}
+
+# Checks the project's tracked sources against the compile database in the build directory.
+check_project() {
+    local BUILD_DIR="${1:-build}"
+    local COMPILE_DATABASE="${PROJECT_DIR}/${BUILD_DIR}/compile_commands.json"
+    if [[ ! -f "${COMPILE_DATABASE}" ]]; then
+        echo "house-check: ${COMPILE_DATABASE} not found; run meson setup ${BUILD_DIR}" >&2
+        return 2
+    fi
+    local SOURCE_FILES=()
+    mapfile -t SOURCE_FILES < <(git -C "${PROJECT_DIR}" ls-files --full-name '*.c' |
+        grep -v '^tools/house-check-fixtures/' | sed "s|^|${PROJECT_DIR}/|")
+    if [[ "${#SOURCE_FILES[@]}" -eq 0 ]]; then
+        echo 'house-check: no tracked .c files'
+        return 0
+    fi
+    local FINDINGS SOURCE_FILE LINE_NUMBER RULE_NAME CHECK_STATUS=0
+    FINDINGS="$(COMPILE_DIRECTORY="${PROJECT_DIR}/${BUILD_DIR}" \
+        run_matchers -p "${PROJECT_DIR}/${BUILD_DIR}" "${SOURCE_FILES[@]}" | sort -u)"
+    if [[ -z "${FINDINGS}" ]]; then
+        echo "house-check: ${#SOURCE_FILES[@]} files clean"
+    else
+        while IFS=: read -r SOURCE_FILE LINE_NUMBER RULE_NAME; do
+            echo "${SOURCE_FILE#"${PROJECT_DIR}/"}:${LINE_NUMBER}: ${RULE_NAME}: $(describe_rule "${RULE_NAME}")"
+        done <<<"${FINDINGS}"
+        CHECK_STATUS=1
+    fi
+    return "${CHECK_STATUS}"
+}
+
+if [[ "${1:-}" == '--self-test' ]]; then
+    self_test
+else
+    check_project "${1:-build}"
+fi

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Tile Greeter (build tree)
+Comment=The build-tree greeter, for lightdm --test-mode
+Exec=env G_MESSAGES_DEBUG=lightdm-tile-greeter @GREETER_PATH@ --config @TEST_DIRECTORY@/test-greeter.conf
+Type=Application
