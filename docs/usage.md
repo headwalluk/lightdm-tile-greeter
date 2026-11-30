@@ -60,4 +60,4 @@ For more detail (state changes, keyboard focus, power-menu decisions), set
 
     Exec=env G_MESSAGES_DEBUG=lightdm-tile-greeter /usr/local/sbin/lightdm-tile-greeter
 
-then restart LightDM. A reinstall puts the original back.
+it takes effect at the next logout. A reinstall puts the original back.

@@ -273,8 +273,9 @@ tg_lightdm_backend_class_init(TgLightdmBackendClass *klass)
 static void
 tg_lightdm_backend_init(TgLightdmBackend *self)
 {
+    /* Not resettable: LightDM stops the greeter at each session start and starts a fresh one at
+     * logout, so config changes and new builds apply then. docs/development.md */
     self->greeter = lightdm_greeter_new();
-    lightdm_greeter_set_resettable(self->greeter, TRUE);
     g_signal_connect(self->greeter, LIGHTDM_GREETER_SIGNAL_SHOW_PROMPT,
                      G_CALLBACK(on_greeter_show_prompt), self);
     g_signal_connect(self->greeter, LIGHTDM_GREETER_SIGNAL_SHOW_MESSAGE,

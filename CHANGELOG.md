@@ -18,5 +18,6 @@ All notable changes to this project are documented here. The format is based on
 - Theming through the GTK theme, the theme keys in the config, and an optional CSS file
 - Fallback tiles, one per user, when no configured tile can be shown
 - The connection to LightDM: logging in, PAM's prompts and messages, starting sessions, the
-  running-session badge, power actions, and a clean grid when LightDM brings the greeter back
+  running-session badge and power actions. LightDM starts a fresh greeter at each logout, so
+  config changes and new builds apply then, without restarting LightDM
 - `--check-config` also checks that each tile's user and session exist on this machine

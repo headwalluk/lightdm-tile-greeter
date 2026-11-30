@@ -52,14 +52,14 @@ Keep another way in, such as ssh, the first time. The greeter's log is
 
 ## Update
 
-LightDM keeps one greeter process running across logins, so a new build takes effect only when
-LightDM starts the greeter again:
+LightDM stops the greeter when a session starts and starts a fresh one at each logout, so a new
+build, or a change to `/etc/lightdm/lightdm-tile-greeter.conf`, takes effect at the next logout:
 
     meson compile -C build
     sudo meson install -C build --no-rebuild
-    sudo systemctl restart lightdm
 
-A change to `/etc/lightdm/lightdm-tile-greeter.conf` needs the same restart.
+The greeter already on screen keeps running the old build until then. With nobody logged in,
+`sudo systemctl restart lightdm` applies it at once.
 
 ## Roll back
 
@@ -70,7 +70,8 @@ Restarting LightDM ends any session running on the display. Your previous greete
 
 ## Uninstall
 
-Roll back first, then:
+Roll back first, then (compiling first, so root doesn't rebuild anything):
 
+    meson compile -C build
     sudo ninja -C build uninstall
     sudo rm /etc/lightdm/lightdm-tile-greeter.conf

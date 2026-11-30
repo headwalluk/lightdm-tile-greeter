@@ -48,10 +48,12 @@ if LightDM's user list has it or the system's account database does, since Light
 out accounts below its minimum UID and those with a `nologin` shell. Fallback tiles use LightDM's
 list alone.
 
-LightDM 1.32 keeps one greeter process for the life of the seat: when a session starts it idles
-the greeter, and when the session ends it switches back to the same process, without sending
-`reset`. So the greeter returns itself to the grid as soon as a session starts, and a new build
-takes effect only when LightDM is restarted.
+The greeter doesn't call `lightdm_greeter_set_resettable()`, so LightDM stops it when a session
+starts and starts a fresh one at logout: config changes and new builds apply at the next logout,
+and every greeter begins with current running badges, at the cost of about a second's start-up
+on a Raspberry Pi 4. (A resettable greeter is instead idled and reused; with LightDM 1.32 it came
+back without a `reset` signal.) The `reset` handler stays, in case LightDM sends one. The greeter
+still returns itself to the grid as soon as a session starts.
 
 All logging goes to stderr (`g_log_writer_default_set_use_stderr()` in `main()`): GLib otherwise
 sends info and debug to stdout, which LightDM doesn't capture.

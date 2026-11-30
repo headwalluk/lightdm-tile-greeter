@@ -13,8 +13,8 @@ installed system-wide (`/usr/share/themes`, `/usr/share/icons`, `/usr/share/font
 not at the real login screen. A `theme-name` GTK can't find falls back to GTK's built-in Adwaita
 (the light variant) without any warning, so if the login screen looks plain, check the name.
 
-The greeter reads the file once, at start-up. LightDM keeps the greeter running across logins, so
-after changing the file, restart LightDM ([installation.md](installation.md)).
+The greeter reads the file when it starts, which LightDM does afresh at each logout, so a change
+takes effect at the next logout ([installation.md](installation.md)).
 
 ## `[greeter]`
 
